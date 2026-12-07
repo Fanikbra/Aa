@@ -1,0 +1,31 @@
+name: Build libauragl
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+
+      - name: Extract source archive
+        run: |
+          unzip -o auragl.zip
+          chmod +x auragl/build_gles.sh
+
+      - name: Build libauragl.so
+        working-directory: auragl
+        run: ./build_gles.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libauragl-arm64-v8a
+          path: auragl/build/libauragl.so
+          if-no-files-found: error
